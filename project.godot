@@ -1,0 +1,33 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Pixelorama - NoiseFX"
+config/features=PackedStringArray("4.6", "Forward Plus")
+
+[autoload]
+
+Global="*res://src/Autoload/Global.gd"
+Import="*res://src/Autoload/Import.gd"
+OpenSave="*res://src/Autoload/OpenSave.gd"
+DrawingAlgos="*res://src/Autoload/DrawingAlgos.gd"
+Tools="*res://src/Autoload/Tools.gd"
+Html5FileExchange="*res://src/Autoload/HTML5FileExchange.gd"
+Export="*res://src/Autoload/Export.gd"
+Palettes="*res://src/Autoload/Palettes.gd"
+Keychain="*uid://dgiia2xg7fsud"
+ExtensionsApi="*res://src/Autoload/ExtensionsApi.gd"
+Themes="*res://src/Autoload/Themes.gd"
+Applinks="*uid://bwxc40knpboql"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/aimg_io/plugin.cfg", "res://addons/applinks/plugin.cfg", "res://addons/dockable_container/plugin.cfg", "res://addons/keychain/plugin.cfg")

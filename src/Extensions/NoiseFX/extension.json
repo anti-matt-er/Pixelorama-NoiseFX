@@ -1,0 +1,12 @@
+{
+	"name": "NoiseFX",
+	"display_name": "NoiseFX",
+	"description": "Image Effect to generate 2D noise",
+	"author": "anti-matt-er",
+	"version": "0.1",
+	"supported_api_versions": [8],
+	"license": "MIT",
+	"nodes": [
+        "NoiseFX.tscn"
+	]
+}
