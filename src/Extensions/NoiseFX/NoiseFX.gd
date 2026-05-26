@@ -1,12 +1,25 @@
 extends Node
 
-# NOTE: use get_node_or_null("/root/ExtensionsApi") to access the extension api.
 
-# Runs as soon as extension is enabled. This script can act as a setup for the extension.
+const IMAGE_EFFECT_PARENT := preload("res://src/UI/Dialogs/ImageEffects/ImageEffectParent.tscn")
+const DIALOG_SCRIPT := preload("res://src/Extensions/NoiseFX/NoiseEffectDialog.gd")
+
+var item_id: int
+var noisefx_dialog: ImageEffect
+
+
 func _enter_tree() -> void:
-	pass
+	item_id = ExtensionsApi.menu.add_menu_item(ExtensionsApi.menu.EFFECTS, "Generate Noise", self)
+
+	noisefx_dialog = IMAGE_EFFECT_PARENT.instantiate()
+	noisefx_dialog.set_script(DIALOG_SCRIPT)
+	ExtensionsApi.dialog.get_dialogs_parent_node().add_child(noisefx_dialog)
 
 
-func _exit_tree() -> void:  # Extension is being uninstalled or disabled
-	# remember to remove things that you added using this extension
-	pass
+func menu_item_clicked() -> void:
+	noisefx_dialog.popup_centered()
+
+
+func _exit_tree() -> void:
+	ExtensionsApi.menu.remove_menu_item(ExtensionsApi.menu.EFFECTS, item_id)
+	noisefx_dialog.queue_free()
