@@ -37,6 +37,10 @@ func _setup_ui() -> void:
 	noise_generator.find_child("SizeLabel").hide()
 	noise_generator.size_slider.hide()
 	
+	# We don't need normal maps
+	noise_generator.find_child("NormalMapLabel").hide()
+	noise_generator.properties["as_normal_map"].hide()
+	
 	# Seed slider needs to be constrained to 32-bit int
 	noise_generator.properties["noise:seed"].value_changed.connect(_fix_seed)
 	
