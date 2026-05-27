@@ -64,7 +64,19 @@ func _setup_ui() -> void:
 	noise_generator.properties["seamless"].toggled.connect(_toggle_seamless)
 	
 	# Seed slider needs to be constrained to 32-bit int
-	noise_generator.properties["noise:seed"].value_changed.connect(_fix_seed)
+	var seed_slider: ValueSlider = noise_generator.properties["noise:seed"]
+	seed_slider.value_changed.connect(_fix_seed)
+	seed_slider.show_progress = false
+	
+	# Add randomize seed button
+	var seed_container := HBoxContainer.new()
+	seed_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	seed_slider.add_sibling(seed_container)
+	seed_slider.reparent(seed_container)
+	var randomize_seed_button := Button.new()
+	randomize_seed_button.text = "Randomize"
+	randomize_seed_button.pressed.connect(_randomize_seed)
+	seed_container.add_child(randomize_seed_button)
 	
 	# We want a frequency independent of image size instead of the raw value
 	var raw_frequency_slider: ValueSlider = noise_generator.properties["noise:frequency"]
@@ -105,6 +117,12 @@ func _fix_seed(value: float) -> void:
 	if int_value < MIN_SEED or int_value > MAX_SEED:
 		int_value = clampi(int_value, MIN_SEED, MAX_SEED)
 		noise_generator.properties["noise:seed"].value = int_value
+
+
+func _randomize_seed() -> void:
+	var new_seed := randi_range(MIN_SEED, MAX_SEED)
+	noise_generator.properties["noise:seed"].value = new_seed
+	noise_generator.value_changed.emit(noise_generator.noise_texture)
 
 
 func _toggle_seamless(value: bool) -> void:
@@ -261,11 +279,7 @@ func commit_action(cel: Image, _project := Global.current_project) -> void:
 func _about_to_popup() -> void:
 	bulk_update = true
 	
-	randomize()
-	var new_seed := randi_range(MIN_SEED, MAX_SEED)
-	noise_generator.noise_texture.noise.seed = new_seed
-	noise_generator.properties["noise:seed"].set_value_no_signal_update_display(new_seed)
-	
+	_randomize_seed()
 	super()
 	
 	bulk_update = false
