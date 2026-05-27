@@ -13,6 +13,7 @@ func _enter_tree() -> void:
 
 	noisefx_dialog = IMAGE_EFFECT_PARENT.instantiate()
 	noisefx_dialog.set_script(DIALOG_SCRIPT)
+	noisefx_dialog.title = "Generate Noise"
 	ExtensionsApi.dialog.get_dialogs_parent_node().add_child(noisefx_dialog)
 
 
