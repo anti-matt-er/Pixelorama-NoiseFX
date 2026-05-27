@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Pixelorama - NoiseFX"
 config/features=PackedStringArray("4.6", "Forward Plus")
+config/icon="uid://wtn1b44k87mh"
 
 [autoload]
 
