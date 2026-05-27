@@ -14,6 +14,8 @@ var animated_properties: Array[String]
 var bulk_update := false
 var previous_noise_size := Vector2i(DEFAULT_NOISE_SIZE, DEFAULT_NOISE_SIZE)
 var scaled_frequency_slider: ValueSlider
+var blend_skirt_label: Label
+var blend_skirt_slider: ValueSlider
 
 
 func _ready() -> void:
@@ -41,6 +43,26 @@ func _setup_ui() -> void:
 	noise_generator.find_child("NormalMapLabel").hide()
 	noise_generator.properties["as_normal_map"].hide()
 	
+	# NoiseGenerator doesn't include an input for seamless_blend_skirt. Probably an oversight
+	# considering it's hidden by default until seamless it checked
+	blend_skirt_label = Label.new()
+	blend_skirt_label.text = "Seamless Blend Skirt:"
+	blend_skirt_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	noise_generator.properties["normalize"].add_sibling(blend_skirt_label)
+	blend_skirt_slider = ValueSlider.new()
+	blend_skirt_slider.min_value = 0.0
+	blend_skirt_slider.max_value = 1.0
+	blend_skirt_slider.step = 0.001
+	blend_skirt_slider.snap_step = 0.005
+	blend_skirt_slider.snap_by_default = true
+	blend_skirt_slider.value = 0.1
+	blend_skirt_slider.value_changed.connect(
+		noise_generator._property_value_changed.bind("seamless_blend_skirt")
+	)
+	blend_skirt_label.add_sibling(blend_skirt_slider)
+	noise_generator.properties["seamless_blend_skirt"] = blend_skirt_slider
+	noise_generator.properties["seamless"].toggled.connect(_toggle_seamless)
+	
 	# Seed slider needs to be constrained to 32-bit int
 	noise_generator.properties["noise:seed"].value_changed.connect(_fix_seed)
 	
@@ -66,11 +88,15 @@ func _setup_ui() -> void:
 	noise_generator.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	noise_generator.custom_minimum_size.y = MIN_HEIGHT
 	
+	noise_generator.draw.connect(_on_draw)
+
+
+func _on_draw() -> void:
+	# These need to be visible on first draw to stop the dialog resizing when toggling seamless
+	blend_skirt_label.visible = noise_generator.properties["seamless"].button_pressed
+	blend_skirt_slider.visible = noise_generator.properties["seamless"].button_pressed
+	
 	# Fix color ramp cursors glitching out on popup
-	noise_generator.draw.connect(_fix_color_ramp_cursors)
-
-
-func _fix_color_ramp_cursors() -> void:
 	noise_generator.properties.color_ramp._create_cursors()
 
 
@@ -79,6 +105,11 @@ func _fix_seed(value: float) -> void:
 	if int_value < MIN_SEED or int_value > MAX_SEED:
 		int_value = clampi(int_value, MIN_SEED, MAX_SEED)
 		noise_generator.properties["noise:seed"].value = int_value
+
+
+func _toggle_seamless(value: bool) -> void:
+	blend_skirt_label.visible = value
+	blend_skirt_slider.visible = value
 
 
 func _setup_defaults() -> void:
