@@ -5,6 +5,8 @@ const NOISE_GEN_UI := preload("res://src/UI/Nodes/NoiseGenerator.tscn")
 const MIN_HEIGHT := 200
 const DEFAULT_NOISE_SIZE := 512 # Godot's default NoiseTexture size
 const DEFAULT_NOISE_FREQUENCY := 0.01 # Godot's default FaseNoiseLite frequency
+const MAX_SEED := 2147483647 # FastNoiseLite only allows 32-bit integers
+const MIN_SEED := -MAX_SEED - 1
 
 var noise_generator: NoiseGenerator
 var defaults: Dictionary[String, Variant]
@@ -35,6 +37,9 @@ func _setup_ui() -> void:
 	noise_generator.find_child("SizeLabel").hide()
 	noise_generator.size_slider.hide()
 	
+	# Seed slider needs to be constrained to 32-bit int
+	noise_generator.properties["noise:seed"].value_changed.connect(_fix_seed)
+	
 	# We want a frequency independent of image size instead of the raw value
 	var raw_frequency_slider: ValueSlider = noise_generator.properties["noise:frequency"]
 	scaled_frequency_slider = ValueSlider.new()
@@ -63,6 +68,13 @@ func _setup_ui() -> void:
 
 func _fix_color_ramp_cursors() -> void:
 	noise_generator.properties.color_ramp._create_cursors()
+
+
+func _fix_seed(value: float) -> void:
+	var int_value := int(value)
+	if int_value < MIN_SEED or int_value > MAX_SEED:
+		int_value = clampi(int_value, MIN_SEED, MAX_SEED)
+		noise_generator.properties["noise:seed"].value = int_value
 
 
 func _setup_defaults() -> void:
@@ -215,7 +227,9 @@ func _about_to_popup() -> void:
 	bulk_update = true
 	
 	randomize()
-	noise_generator.noise_texture.noise.seed = randi()
+	var new_seed := randi_range(MIN_SEED, MAX_SEED)
+	noise_generator.noise_texture.noise.seed = new_seed
+	noise_generator.properties["noise:seed"].set_value_no_signal_update_display(new_seed)
 	
 	super()
 	
